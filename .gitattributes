@@ -1,0 +1,4 @@
+# Keep LF line endings everywhere (installed onto Linux Home Assistant hosts)
+* text=auto eol=lf
+*.ttf binary
+*.jpg binary

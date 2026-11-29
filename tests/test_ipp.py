@@ -8,6 +8,19 @@ import ipp
 from ipp_fixtures import PRINTER_ATTRS, response_bytes
 
 
+@pytest.fixture
+def local_sockets():
+    """Allow real sockets for the fake-printer tests (the HA test plugin blocks them)."""
+    try:
+        import pytest_socket
+    except ImportError:
+        yield
+        return
+    pytest_socket.enable_socket()
+    yield
+    pytest_socket.disable_socket(allow_unix_socket=True)
+
+
 def _response(status=0x0000, printer=PRINTER_ATTRS, job=None, message=None):
     return response_bytes(status, printer, job, message)
 
@@ -114,7 +127,7 @@ class _Server:
         self.httpd.server_close()
 
 
-def test_send_sync_success_and_single_request():
+def test_send_sync_success_and_single_request(local_sockets):
     server = _Server(body=_response(job=[(ipp.INTEGER, "job-id", 7)], printer=None))
     try:
         settings = ipp.JobSettings("image/jpeg", "iso_a4_210x297mm")
@@ -125,7 +138,7 @@ def test_send_sync_success_and_single_request():
         server.close()
 
 
-def test_send_sync_http_error():
+def test_send_sync_http_error(local_sockets):
     server = _Server(status=500)
     try:
         with pytest.raises(ipp.IppError, match="HTTP 500"):
@@ -134,7 +147,7 @@ def test_send_sync_http_error():
         server.close()
 
 
-def test_timeout_after_document_is_may_have_printed_and_not_retried():
+def test_timeout_after_document_is_may_have_printed_and_not_retried(local_sockets):
     server = _Server(body=_response(), delay=2.0)
     try:
         with pytest.raises(ipp.MayHavePrinted):
@@ -146,6 +159,6 @@ def test_timeout_after_document_is_may_have_printed_and_not_retried():
         server.close()
 
 
-def test_unreachable_printer():
+def test_unreachable_printer(local_sockets):
     with pytest.raises(ipp.IppError, match="Could not reach"):
         ipp.send_sync("ipp://127.0.0.1:9/ipp/print", b"x", timeout=2)

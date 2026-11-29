@@ -27,7 +27,7 @@ def _entity_id(hass: HomeAssistant, platform: str, key: str) -> str:
 async def _setup(hass: HomeAssistant, entry) -> None:
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
 
 
 async def test_entities_created(hass: HomeAssistant, config_entry) -> None:
@@ -72,7 +72,7 @@ async def test_print_failure_notifies_and_does_not_retry(hass: HomeAssistant, co
             await hass.services.async_call("button", "press",
                                            {"entity_id": _entity_id(hass, "button", "print_now")},
                                            blocking=True)
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)
 
     assert mock_send.call_count == 1
     problem = hass.states.get(_entity_id(hass, "binary_sensor", "problem"))
@@ -112,7 +112,7 @@ async def test_schedule_prints_once(hass: HomeAssistant, config_entry, mock_send
     for second in (0, 0, 30):  # the 08:00 tick (twice) and a later one
         freezer.move_to(monday.replace(hour=8, minute=0, second=second))
         async_fire_time_changed(hass, monday.replace(hour=8, minute=0, second=second))
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)
     assert mock_send.call_count == 1
 
 
@@ -126,7 +126,7 @@ async def test_schedule_respects_switch_and_day(hass: HomeAssistant, config_entr
     at_eight = tuesday.replace(hour=8, minute=0, second=0)
     freezer.move_to(at_eight)
     async_fire_time_changed(hass, at_eight)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert mock_send.call_count == 0  # Tuesday
 
     await hass.services.async_call("select", "select_option", {
@@ -138,7 +138,7 @@ async def test_schedule_respects_switch_and_day(hass: HomeAssistant, config_entr
         "entity_id": _entity_id(hass, "time", "print_time"), "time": "09:00:00"}, blocking=True)
     freezer.move_to(at_nine)
     async_fire_time_changed(hass, at_nine)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert mock_send.call_count == 0  # switched off
 
 
