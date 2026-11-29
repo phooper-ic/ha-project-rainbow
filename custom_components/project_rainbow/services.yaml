@@ -1,0 +1,14 @@
+print:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: project_rainbow
+    message:
+      example: "Everything is rainbows and lollipops!"
+      selector:
+        text:
+    dry_run:
+      default: false
+      selector:
+        boolean:

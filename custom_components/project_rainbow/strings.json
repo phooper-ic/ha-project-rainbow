@@ -1,0 +1,112 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Add a printer",
+        "description": "Enter the printer's address. It must support driverless printing (IPP Everywhere or AirPrint).",
+        "data": {
+          "uri": "Printer address"
+        },
+        "data_description": {
+          "uri": "A host name or IP address, or a full URI such as ipp://printer.local/ipp/print"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Add {name}?",
+        "description": "Project Rainbow will print a cheerful poster on {name} once a week to keep its nozzles clear. It will send the poster as {format}."
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not get the printer's details. Check the address and that the printer is on.",
+      "invalid_uri": "That doesn't look like a printer address."
+    },
+    "abort": {
+      "already_configured": "This printer is already set up.",
+      "already_in_progress": "This printer is already being set up.",
+      "cannot_connect": "Could not get the printer's details.",
+      "unsupported_printer": "This printer doesn't accept any format Project Rainbow can send (JPEG, PWG raster or PDF)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Project Rainbow options",
+        "data": {
+          "quality": "Print quality",
+          "notify_on_failure": "Show a notification when a print fails",
+          "household_name": "Name for the greeting",
+          "document_format": "Document format"
+        },
+        "data_description": {
+          "household_name": "Optional. \"Happy Monday, <name>!\" instead of \"Happy Monday!\"",
+          "document_format": "Leave on auto unless the printer mishandles the chosen format."
+        }
+      }
+    }
+  },
+  "selector": {
+    "quality": {
+      "options": {
+        "draft": "Draft",
+        "normal": "Normal",
+        "high": "High"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "problem": { "name": "Print problem" }
+    },
+    "button": {
+      "print_now": { "name": "Print now" },
+      "test_job": { "name": "Test job (no paper)" }
+    },
+    "image": {
+      "poster_preview": { "name": "Poster preview" }
+    },
+    "select": {
+      "print_day": {
+        "name": "Print day",
+        "state": {
+          "monday": "Monday",
+          "tuesday": "Tuesday",
+          "wednesday": "Wednesday",
+          "thursday": "Thursday",
+          "friday": "Friday",
+          "saturday": "Saturday",
+          "sunday": "Sunday"
+        }
+      }
+    },
+    "sensor": {
+      "last_print": { "name": "Last print" }
+    },
+    "switch": {
+      "weekly_print": { "name": "Weekly print" }
+    },
+    "time": {
+      "print_time": { "name": "Print time" }
+    }
+  },
+  "services": {
+    "print": {
+      "name": "Print poster",
+      "description": "Prints this week's poster once. Never retries.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Printer",
+          "description": "Which printer. Only needed when more than one is set up."
+        },
+        "message": {
+          "name": "Message",
+          "description": "Print this message instead of the week's."
+        },
+        "dry_run": {
+          "name": "Dry run",
+          "description": "Ask the printer to validate the job without printing anything."
+        }
+      }
+    }
+  }
+}
