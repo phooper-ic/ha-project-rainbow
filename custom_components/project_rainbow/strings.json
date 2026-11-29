@@ -39,7 +39,7 @@
           "document_format": "Document format"
         },
         "data_description": {
-          "household_name": "Optional. \"Happy Monday, <name>!\" instead of \"Happy Monday!\"",
+          "household_name": "Optional. For example, \"Garcias\" prints \"Happy Monday, Garcias!\"",
           "document_format": "Leave on auto unless the printer mishandles the chosen format."
         }
       }
