@@ -85,6 +85,21 @@
       },
       "test_job": {
         "name": "Test job (no paper)"
+      },
+      "purge_all": {
+        "name": "Purge: all colours"
+      },
+      "purge_cyan": {
+        "name": "Purge: cyan"
+      },
+      "purge_magenta": {
+        "name": "Purge: magenta"
+      },
+      "purge_yellow": {
+        "name": "Purge: yellow"
+      },
+      "purge_black": {
+        "name": "Purge: black"
       }
     },
     "image": {
@@ -109,12 +124,7 @@
         "name": "Page type",
         "state": {
           "poster": "Poster",
-          "test_page": "Test page",
-          "purge_all": "Purge: all colours",
-          "purge_cyan": "Purge: cyan",
-          "purge_magenta": "Purge: magenta",
-          "purge_yellow": "Purge: yellow",
-          "purge_black": "Purge: black"
+          "test_page": "Test page"
         }
       }
     },
@@ -137,7 +147,7 @@
   "services": {
     "print": {
       "name": "Print poster",
-      "description": "Prints one page once: by default the page chosen with Page type. Never retries.",
+      "description": "Prints one page once. Never retries.",
       "fields": {
         "config_entry_id": {
           "name": "Printer",
@@ -145,7 +155,7 @@
         },
         "page": {
           "name": "Page",
-          "description": "Print this page type instead of the one chosen with Page type."
+          "description": "Default: the weekly Page type (poster or test page). Purge pages are for maintenance and use a lot of ink."
         },
         "message": {
           "name": "Message",

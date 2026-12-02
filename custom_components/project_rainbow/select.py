@@ -11,7 +11,7 @@ from homeassistant.helpers.restore_state import RestoreEntity
 from . import RainbowConfigEntry
 from .const import DAYS
 from .entity import RainbowEntity
-from .pages import PAGE_TYPES
+from .pages import WEEKLY_PAGE_TYPES
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: RainbowConfigEntry,
@@ -42,15 +42,19 @@ class PrintDay(RainbowEntity, SelectEntity, RestoreEntity):
 
 
 class PageType(RainbowEntity, SelectEntity, RestoreEntity):
-    """What Print now and the weekly schedule print: the poster, a test page or a purge page."""
+    """What Print now and the weekly schedule print: the poster or a test page.
+
+    Purge pages are deliberately not offered here; they have their own buttons.
+    """
 
     _attr_icon = "mdi:file-document-outline"
     _attr_entity_category = EntityCategory.CONFIG
-    _attr_options = PAGE_TYPES
+    _attr_options = WEEKLY_PAGE_TYPES
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
-        if (last := await self.async_get_last_state()) is not None and last.state in PAGE_TYPES:
+        last = await self.async_get_last_state()
+        if last is not None and last.state in WEEKLY_PAGE_TYPES:  # 0.2.0 purge values fall back
             self.printer.page_type = last.state
 
     @property

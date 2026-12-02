@@ -5,11 +5,15 @@ from unittest.mock import patch
 
 import pytest
 from freezegun.api import FrozenDateTimeFactory
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, State
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import async_capture_events, async_fire_time_changed
+from pytest_homeassistant_custom_component.common import (
+    async_capture_events,
+    async_fire_time_changed,
+    mock_restore_cache,
+)
 
 from custom_components.project_rainbow import ipp
 from custom_components.project_rainbow.const import DOMAIN, EVENT_PRINT_RESULT
@@ -42,6 +46,8 @@ async def test_entities_created(hass: HomeAssistant, config_entry) -> None:
     ]:
         assert hass.states.get(_entity_id(hass, platform, key)).state == state
     _entity_id(hass, "button", "print_now")
+    for kind in ("purge_all", "purge_cyan", "purge_magenta", "purge_yellow", "purge_black"):
+        _entity_id(hass, "button", kind)
     _entity_id(hass, "image", "poster_preview")
 
 
@@ -170,3 +176,50 @@ async def test_page_type_select_drives_print_now(hass: HomeAssistant, config_ent
     assert b"Test page" in body and b"monochrome" not in body
     state = hass.states.get(_entity_id(hass, "sensor", "last_print"))
     assert state.attributes["page"] == "test_page"
+
+
+async def test_page_type_offers_only_weekly_pages(hass: HomeAssistant, config_entry) -> None:
+    await _setup(hass, config_entry)
+    state = hass.states.get(_entity_id(hass, "select", "page_type"))
+    assert state.attributes["options"] == ["poster", "test_page"]
+
+
+async def test_restored_purge_page_type_falls_back_to_poster(hass: HomeAssistant, config_entry) -> None:
+    registry = er.async_get(hass)
+    config_entry.add_to_hass(hass)
+    entity_id = registry.async_get_or_create(
+        "select", DOMAIN, f"{PRINTER_UUID}_page_type", config_entry=config_entry).entity_id
+    mock_restore_cache(hass, [State(entity_id, "purge_cyan")])
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id).state == "poster"
+
+
+async def test_purge_button_prints_one_monochrome_page(hass: HomeAssistant, config_entry,
+                                                       mock_send) -> None:
+    await _setup(hass, config_entry)
+    mock_send.return_value = reply(job_accepted(11))
+    await hass.services.async_call("button", "press",
+                                   {"entity_id": _entity_id(hass, "button", "purge_black")},
+                                   blocking=True)
+    assert mock_send.call_count == 1
+    body = mock_send.call_args.args[2]
+    assert b"monochrome" in body and b"Purge page: black" in body
+    # A manual purge doesn't change what the schedule prints.
+    assert hass.states.get(_entity_id(hass, "select", "page_type")).state == "poster"
+
+
+async def test_schedule_prints_selected_test_page(hass: HomeAssistant, config_entry, mock_send,
+                                                  freezer: FrozenDateTimeFactory) -> None:
+    monday = datetime(2026, 11, 30, 7, 59, 30, tzinfo=dt_util.get_default_time_zone())
+    freezer.move_to(monday)
+    await _setup(hass, config_entry)
+    await hass.services.async_call("select", "select_option", {
+        "entity_id": _entity_id(hass, "select", "page_type"), "option": "test_page"}, blocking=True)
+    mock_send.return_value = reply(job_accepted())
+    at_eight = monday.replace(hour=8, minute=0, second=0)
+    freezer.move_to(at_eight)
+    async_fire_time_changed(hass, at_eight)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert mock_send.call_count == 1
+    assert b"Test page" in mock_send.call_args.args[2]

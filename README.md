@@ -37,10 +37,11 @@ Each printer becomes a device with these entities:
 | Entity | What it does |
 |---|---|
 | **Print now** (button) | Prints the selected page type once (this week's poster by default) |
+| **Purge: all colours / cyan / magenta / yellow / black** (buttons, Diagnostic) | Maintenance only: prints one purge page. Uses a lot of ink; never scheduled |
 | **Test job (no paper)** (button) | Asks the printer to validate the job (IPP Validate-Job) without printing |
 | **Weekly print** (switch) | Turns the schedule on or off |
 | **Print day** (select) | Monday by default, of course |
-| **Page type** (select) | What *Print now* and the schedule print: *Poster*, *Test page*, *Purge: all colours*, or *Purge* for cyan, magenta, yellow or black |
+| **Page type** (select) | What *Print now* and the schedule print: *Poster* or *Test page* |
 | **Print time** (time) | 08:00 by default |
 | **Poster preview** (image) | The selected page as it would print now, for dashboards |
 | **Last print** (sensor) | When the printer last accepted a poster. Attributes: `message`, `page`, `job_id` |
@@ -63,7 +64,7 @@ Settings → Devices & services → Project Rainbow → **Configure**:
 ```yaml
 action: project_rainbow.print
 data:
-  page: purge_cyan                                               # optional; default: the Page type select
+  page: test_page                                                # optional; default: the Page type select
   message: "You are the sprinkles on the cupcake of this week."  # optional, poster only
   dry_run: false                                                 # optional; true = Validate-Job only
   # config_entry_id: ...                                         # only if you have several printers
@@ -92,7 +93,7 @@ actions:
 
 - **Test page**: solid C, M, Y, K, R, G and B patches, tint ramps for each ink, grey and hue gradients, a nozzle-check style pattern, 1 and 2 pixel lines and text from 6 to 20 pt. It uses about as much ink as the poster.
 - **Purge: all colours**: a full-width solid band of each ink, about 15% coverage per ink.
-- **Purge: cyan / magenta / yellow / black**: five solid bands of one ink, about 55% coverage. These use a lot of ink, so use them when a channel is streaky, not every week. The black page is sent in monochrome mode, so the printer uses black ink only.
+- **Purge: cyan / magenta / yellow / black**: five solid bands of one ink, about 55% coverage. These use a lot of ink, so they are manual only: press the purge buttons (or use the action) when a channel is streaky. The schedule never prints them. The black page is sent in monochrome mode, so the printer uses black ink only.
 
 ## How it works
 

@@ -28,7 +28,11 @@ PURGE_CYAN = "purge_cyan"
 PURGE_MAGENTA = "purge_magenta"
 PURGE_YELLOW = "purge_yellow"
 PURGE_BLACK = "purge_black"
-PAGE_TYPES = [POSTER, TEST_PAGE, PURGE_ALL, PURGE_CYAN, PURGE_MAGENTA, PURGE_YELLOW, PURGE_BLACK]
+# What the weekly schedule and Print now can print.
+WEEKLY_PAGE_TYPES = [POSTER, TEST_PAGE]
+# Heavy on ink: manual maintenance only (buttons and the print action).
+PURGE_PAGE_TYPES = [PURGE_ALL, PURGE_CYAN, PURGE_MAGENTA, PURGE_YELLOW, PURGE_BLACK]
+PAGE_TYPES = WEEKLY_PAGE_TYPES + PURGE_PAGE_TYPES
 
 INKS = {"cyan": CYAN, "magenta": MAGENTA, "yellow": YELLOW, "black": BLACK}
 _PURGE_INK = {PURGE_CYAN: "cyan", PURGE_MAGENTA: "magenta", PURGE_YELLOW: "yellow",
