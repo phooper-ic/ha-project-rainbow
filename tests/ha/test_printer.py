@@ -101,7 +101,7 @@ async def test_print_action_dry_run(hass: HomeAssistant, config_entry, mock_send
     response = await hass.services.async_call(
         DOMAIN, "print", {"dry_run": True, "message": "Testing!"}, blocking=True,
         return_response=True)
-    assert response == {"job_id": None, "message": "Testing!", "dry_run": True}
+    assert response == {"job_id": None, "message": "Testing!", "page": "poster", "dry_run": True}
     body = mock_send.call_args.args[2]
     assert body[3] == ipp.VALIDATE_JOB
     assert mock_send.call_args.kwargs["has_document"] is False
