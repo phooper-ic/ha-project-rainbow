@@ -19,7 +19,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: RainbowConfigEntry,
 
 
 class LastPrintSensor(RainbowEntity, RestoreSensor):
-    """When the last poster was accepted by the printer, and what it said."""
+    """When the printer last accepted a page, and what it was."""
 
     _attr_device_class = SensorDeviceClass.TIMESTAMP
     _attr_icon = "mdi:party-popper"
@@ -35,7 +35,7 @@ class LastPrintSensor(RainbowEntity, RestoreSensor):
             value = last.native_value
             self._restored = value if isinstance(value, datetime) else None
         if (state := await self.async_get_last_state()) is not None:
-            self._restored_attrs = {k: state.attributes.get(k) for k in ("message", "job_id")}
+            self._restored_attrs = {k: state.attributes.get(k) for k in ("message", "page", "job_id")}
 
     @property
     def native_value(self) -> datetime | None:
@@ -47,4 +47,4 @@ class LastPrintSensor(RainbowEntity, RestoreSensor):
         result = self.printer.last_success
         if result is None:
             return self._restored_attrs
-        return {"message": result.message, "job_id": result.job_id}
+        return {"message": result.message, "page": result.page, "job_id": result.job_id}

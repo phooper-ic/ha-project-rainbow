@@ -34,13 +34,15 @@
         "title": "Project Rainbow options",
         "data": {
           "quality": "Print quality",
+          "message_source": "Messages",
           "notify_on_failure": "Show a notification when a print fails",
           "household_name": "Name for the greeting",
           "document_format": "Document format"
         },
         "data_description": {
           "household_name": "Optional. For example, \"Garcias\" prints \"Happy Monday, Garcias!\"",
-          "document_format": "Leave on auto unless the printer mishandles the chosen format."
+          "document_format": "Leave on auto unless the printer mishandles the chosen format.",
+          "message_source": "Curated only uses the hand-written list. Curated + generated alternates with computer-generated nonsense."
         }
       }
     }
@@ -52,18 +54,43 @@
         "normal": "Normal",
         "high": "High"
       }
+    },
+    "message_source": {
+      "options": {
+        "curated": "Curated only",
+        "mixed": "Curated + generated"
+      }
+    },
+    "page_type": {
+      "options": {
+        "poster": "Poster",
+        "test_page": "Test page",
+        "purge_all": "Purge: all colours",
+        "purge_cyan": "Purge: cyan",
+        "purge_magenta": "Purge: magenta",
+        "purge_yellow": "Purge: yellow",
+        "purge_black": "Purge: black"
+      }
     }
   },
   "entity": {
     "binary_sensor": {
-      "problem": { "name": "Print problem" }
+      "problem": {
+        "name": "Print problem"
+      }
     },
     "button": {
-      "print_now": { "name": "Print now" },
-      "test_job": { "name": "Test job (no paper)" }
+      "print_now": {
+        "name": "Print now"
+      },
+      "test_job": {
+        "name": "Test job (no paper)"
+      }
     },
     "image": {
-      "poster_preview": { "name": "Poster preview" }
+      "poster_preview": {
+        "name": "Poster preview"
+      }
     },
     "select": {
       "print_day": {
@@ -77,30 +104,52 @@
           "saturday": "Saturday",
           "sunday": "Sunday"
         }
+      },
+      "page_type": {
+        "name": "Page type",
+        "state": {
+          "poster": "Poster",
+          "test_page": "Test page",
+          "purge_all": "Purge: all colours",
+          "purge_cyan": "Purge: cyan",
+          "purge_magenta": "Purge: magenta",
+          "purge_yellow": "Purge: yellow",
+          "purge_black": "Purge: black"
+        }
       }
     },
     "sensor": {
-      "last_print": { "name": "Last print" }
+      "last_print": {
+        "name": "Last print"
+      }
     },
     "switch": {
-      "weekly_print": { "name": "Weekly print" }
+      "weekly_print": {
+        "name": "Weekly print"
+      }
     },
     "time": {
-      "print_time": { "name": "Print time" }
+      "print_time": {
+        "name": "Print time"
+      }
     }
   },
   "services": {
     "print": {
       "name": "Print poster",
-      "description": "Prints this week's poster once. Never retries.",
+      "description": "Prints one page once: by default the page chosen with Page type. Never retries.",
       "fields": {
         "config_entry_id": {
           "name": "Printer",
           "description": "Which printer. Only needed when more than one is set up."
         },
+        "page": {
+          "name": "Page",
+          "description": "Print this page type instead of the one chosen with Page type."
+        },
         "message": {
           "name": "Message",
-          "description": "Print this message instead of the week's."
+          "description": "Print this message on the poster instead of the week's."
         },
         "dry_run": {
           "name": "Dry run",

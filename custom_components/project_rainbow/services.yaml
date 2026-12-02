@@ -4,6 +4,18 @@ print:
       selector:
         config_entry:
           integration: project_rainbow
+    page:
+      selector:
+        select:
+          translation_key: page_type
+          options:
+            - poster
+            - test_page
+            - purge_all
+            - purge_cyan
+            - purge_magenta
+            - purge_yellow
+            - purge_black
     message:
       example: "Everything is rainbows and lollipops!"
       selector:

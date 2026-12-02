@@ -15,6 +15,12 @@ CONF_QUALITY = "quality"
 CONF_NOTIFY = "notify_on_failure"
 CONF_NAME_ON_POSTER = "household_name"
 CONF_FORMAT_OVERRIDE = "document_format"
+CONF_MESSAGE_SOURCE = "message_source"
+
+MESSAGE_CURATED = "curated"
+MESSAGE_MIXED = "mixed"
+MESSAGE_SOURCES = [MESSAGE_CURATED, MESSAGE_MIXED]
+DEFAULT_MESSAGE_SOURCE = MESSAGE_CURATED
 
 QUALITY_OPTIONS = {"draft": 3, "normal": 4, "high": 5}
 DEFAULT_QUALITY = "normal"
@@ -32,6 +38,7 @@ SERVICE_PRINT = "print"
 ATTR_CONFIG_ENTRY_ID = "config_entry_id"
 ATTR_MESSAGE = "message"
 ATTR_DRY_RUN = "dry_run"
+ATTR_PAGE = "page"
 
 
 def signal_update(entry_id: str) -> str:

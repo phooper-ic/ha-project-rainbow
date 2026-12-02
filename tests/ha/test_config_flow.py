@@ -10,6 +10,7 @@ from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 from custom_components.project_rainbow import ipp
 from custom_components.project_rainbow.const import (
     CONF_FORMAT_OVERRIDE,
+    CONF_MESSAGE_SOURCE,
     CONF_NAME_ON_POSTER,
     CONF_NOTIFY,
     CONF_QUALITY,
@@ -105,6 +106,7 @@ async def test_options_flow(hass: HomeAssistant, config_entry) -> None:
     assert result["type"] is FlowResultType.FORM
     result = await hass.config_entries.options.async_configure(result["flow_id"], {
         CONF_QUALITY: "high",
+        CONF_MESSAGE_SOURCE: "mixed",
         CONF_NOTIFY: False,
         CONF_NAME_ON_POSTER: "Testers",
         CONF_FORMAT_OVERRIDE: "image/pwg-raster",
@@ -112,3 +114,4 @@ async def test_options_flow(hass: HomeAssistant, config_entry) -> None:
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert config_entry.options[CONF_QUALITY] == "high"
     assert config_entry.options[CONF_NAME_ON_POSTER] == "Testers"
+    assert config_entry.options[CONF_MESSAGE_SOURCE] == "mixed"

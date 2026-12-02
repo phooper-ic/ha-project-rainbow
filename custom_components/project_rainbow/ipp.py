@@ -155,6 +155,7 @@ class JobSettings:
     media: str
     print_quality: int = 4  # 3 draft, 4 normal, 5 high
     job_name: str = "Monday Motivation"
+    color_mode: str = "color"  # "monochrome" makes most inkjets use black ink only
 
 
 def job_request(printer_uri: str, settings: JobSettings, document: bytes = b"",
@@ -169,7 +170,7 @@ def job_request(printer_uri: str, settings: JobSettings, document: bytes = b"",
         (INTEGER, "copies", 1),
         (KEYWORD, "media", settings.media),
         (ENUM, "print-quality", settings.print_quality),
-        (KEYWORD, "print-color-mode", "color"),
+        (KEYWORD, "print-color-mode", settings.color_mode),
         (KEYWORD, "sides", "one-sided"),
         (KEYWORD, "print-scaling", "fit"),
     ]

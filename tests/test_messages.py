@@ -23,13 +23,22 @@ def test_next_week_differs():
     assert a.message != b.message
 
 
-def test_curated_messages_do_not_repeat_until_exhausted():
+def test_curated_only_by_default_and_no_repeats_until_exhausted():
     curated = messages.load_curated()
     start = date(2026, 1, 5)
-    seen = [messages.weekly_text(start + timedelta(weeks=i)).message
+    seen = [messages.weekly_text(start + timedelta(weeks=i)).message for i in range(len(curated))]
+    assert all(m in curated for m in seen)
+    assert len(set(seen)) == len(curated)
+
+
+def test_mixed_alternates_curated_and_generated():
+    curated = messages.load_curated()
+    start = date(2026, 1, 5)
+    seen = [messages.weekly_text(start + timedelta(weeks=i), include_generated=True).message
             for i in range(2 * len(curated))]
     curated_weeks = [m for m in seen if m in curated]
     assert len(curated_weeks) == len(set(curated_weeks)) == len(curated)
+    assert len(seen) - len(curated_weeks) == len(curated)
 
 
 def test_procedural_messages_are_filled_in():

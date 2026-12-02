@@ -2,6 +2,7 @@
 """Project Rainbow without Home Assistant: preview posters and talk to a printer.
 
     python scripts/rainbow.py render --out poster.jpg [--date 2026-11-30] [--page letter] [--stats]
+    python scripts/rainbow.py render --out test.jpg --type test_page      # or purge_all, purge_cyan, ...
     python scripts/rainbow.py attrs  ipp://printer.local/ipp/print
     python scripts/rainbow.py check  ipp://printer.local/ipp/print poster.jpg   # Validate-Job, no paper
     python scripts/rainbow.py print  ipp://printer.local/ipp/print poster.jpg   # prints one page
@@ -14,7 +15,7 @@ from __future__ import annotations
 
 import argparse
 import sys
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 # Appended, not prepended: the package also holds HA platform files named
@@ -23,6 +24,7 @@ sys.path.append(str(Path(__file__).resolve().parents[1] / "custom_components" / 
 
 import encoders  # noqa: E402
 import ipp  # noqa: E402
+import pages  # noqa: E402
 import poster  # noqa: E402
 
 FORMATS = {".jpg": encoders.JPEG, ".jpeg": encoders.JPEG, ".pwg": encoders.PWG_RASTER,
@@ -38,12 +40,18 @@ def _format(path: Path) -> str:
 
 def cmd_render(args: argparse.Namespace) -> None:
     page = poster.PAGES[args.page]
-    image, text = poster.render_poster(args.date, page, args.dpi, args.name, args.message)
     out = Path(args.out)
-    out.write_bytes(encoders.encode(image, _format(out), args.dpi, page.name, args.quality))
-    print(f"{out}: {text.message}")
+    details = [f"Format: {_format(out)}   Quality: {args.quality}   Media: {page.name}",
+               f"Printed {datetime.now():%Y-%m-%d %H:%M}"]
+    rendered = pages.render_page(args.type, args.date, page, args.dpi, name=args.name,
+                                 message=args.message, include_generated=args.generated,
+                                 details=details)
+    out.write_bytes(encoders.encode(rendered.image, _format(out), args.dpi, page.name, args.quality))
+    print(f"{out}: {rendered.description}")
+    if rendered.monochrome:
+        print("  print this one with --mono so the printer uses black ink only")
     if args.stats:
-        stats = poster.coverage_stats(image)
+        stats = poster.coverage_stats(rendered.image)
         print("approx. ink coverage: " + "  ".join(f"{k} {v:.1%}" for k, v in stats.items()))
 
 
@@ -58,7 +66,8 @@ def cmd_attrs(args: argparse.Namespace) -> None:
 def cmd_job(args: argparse.Namespace) -> None:
     uri = ipp.normalise_uri(args.uri)
     path = Path(args.file)
-    settings = ipp.JobSettings(_format(path), args.media, args.quality)
+    settings = ipp.JobSettings(_format(path), args.media, args.quality,
+                               color_mode="monochrome" if args.mono else "color")
     try:
         if args.command == "check":
             resp = ipp.send_sync(uri, ipp.job_request(uri, settings, validate_only=True))
@@ -79,7 +88,10 @@ def main() -> None:
     render = sub.add_parser("render", help="render a poster to a file")
     render.add_argument("--out", required=True)
     render.add_argument("--date", type=date.fromisoformat, default=date.today())
-    render.add_argument("--page", choices=sorted(poster.PAGES), default="a4")
+    render.add_argument("--type", choices=pages.PAGE_TYPES, default=pages.POSTER, help="page type")
+    render.add_argument("--page", choices=sorted(poster.PAGES), default="a4", help="paper size")
+    render.add_argument("--generated", action="store_true",
+                        help="alternate curated messages with generated ones")
     render.add_argument("--name", help="household name for the greeting")
     render.add_argument("--message", help="override the week's message")
     render.add_argument("--dpi", type=int, default=300)
@@ -97,6 +109,7 @@ def main() -> None:
         job.add_argument("file")
         job.add_argument("--media", default="iso_a4_210x297mm")
         job.add_argument("--quality", type=int, choices=(3, 4, 5), default=4)
+        job.add_argument("--mono", action="store_true", help="monochrome (black ink only)")
         job.set_defaults(func=cmd_job)
 
     args = parser.parse_args()

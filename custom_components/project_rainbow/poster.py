@@ -279,9 +279,10 @@ def render_poster(
     dpi: int = 300,
     name: str | None = None,
     message: str | None = None,
+    include_generated: bool = False,
 ) -> tuple[Image.Image, WeeklyText]:
     """Render the poster for the week containing ``day``."""
-    text = weekly_text(day)
+    text = weekly_text(day, include_generated=include_generated)
     if message:
         text = WeeklyText(message=message, forecast=text.forecast, week_start=text.week_start)
     rng = random.Random(f"project-rainbow-art-{text.week_start.isoformat()}")

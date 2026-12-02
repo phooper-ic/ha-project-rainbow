@@ -18,7 +18,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: RainbowConfigEntry,
 
 
 class PosterPreview(RainbowEntity, ImageEntity):
-    """The poster that would print today (rendered at low resolution)."""
+    """The page that would print now (rendered at low resolution)."""
 
     _attr_content_type = "image/jpeg"
 
@@ -30,7 +30,8 @@ class PosterPreview(RainbowEntity, ImageEntity):
 
     def _cache_key(self) -> object:
         today = dt_util.now().date()
-        return (today.isocalendar()[:2], self.printer.household_name)
+        p = self.printer
+        return (today.isocalendar()[:2], p.page_type, p.household_name, p.include_generated)
 
     @callback
     def _handle_update(self) -> None:

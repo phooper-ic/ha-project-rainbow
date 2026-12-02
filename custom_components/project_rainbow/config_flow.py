@@ -23,15 +23,18 @@ from .const import (
     CONF_FORMAT_OVERRIDE,
     CONF_FORMATS,
     CONF_MEDIA,
+    CONF_MESSAGE_SOURCE,
     CONF_MODEL,
     CONF_NAME_ON_POSTER,
     CONF_NOTIFY,
     CONF_QUALITY,
     CONF_URI,
+    DEFAULT_MESSAGE_SOURCE,
     DEFAULT_NOTIFY,
     DEFAULT_QUALITY,
     DOMAIN,
     FORMAT_AUTO,
+    MESSAGE_SOURCES,
     QUALITY_OPTIONS,
 )
 from .encoders import SUPPORTED_FORMATS, choose_format
@@ -161,6 +164,11 @@ class RainbowOptionsFlow(OptionsFlow):
             vol.Required(CONF_QUALITY, default=options.get(CONF_QUALITY, DEFAULT_QUALITY)):
                 selector.SelectSelector(selector.SelectSelectorConfig(
                     options=list(QUALITY_OPTIONS), translation_key=CONF_QUALITY,
+                    mode=selector.SelectSelectorMode.DROPDOWN)),
+            vol.Required(CONF_MESSAGE_SOURCE,
+                         default=options.get(CONF_MESSAGE_SOURCE, DEFAULT_MESSAGE_SOURCE)):
+                selector.SelectSelector(selector.SelectSelectorConfig(
+                    options=MESSAGE_SOURCES, translation_key=CONF_MESSAGE_SOURCE,
                     mode=selector.SelectSelectorMode.DROPDOWN)),
             vol.Required(CONF_NOTIFY, default=options.get(CONF_NOTIFY, DEFAULT_NOTIFY)): bool,
             vol.Optional(CONF_NAME_ON_POSTER,

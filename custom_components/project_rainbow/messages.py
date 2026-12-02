@@ -113,17 +113,24 @@ def procedural_message(rng: random.Random) -> str:
     return template.format(**picks)
 
 
-def weekly_text(day: date, curated: list[str] | None = None) -> WeeklyText:
-    """The message and forecast for the week containing ``day``."""
+def weekly_text(day: date, curated: list[str] | None = None,
+                include_generated: bool = False) -> WeeklyText:
+    """The message and forecast for the week containing ``day``.
+
+    Curated only (the default): walk the curated list in a fixed shuffled
+    order, one per week. With ``include_generated``, alternate weeks use a
+    procedurally generated message instead.
+    """
     curated = load_curated() if curated is None else curated
     week = week_number(day)
     rng = random.Random(f"{_SEED}-{week}")
     forecast = rng.choice(_FORECASTS)
 
-    if curated and week % 2 == 0:
-        order = list(range(len(curated)))
-        random.Random(_SEED).shuffle(order)
-        message = curated[order[(week // 2) % len(curated)]]
-    else:
+    order = list(range(len(curated)))
+    random.Random(_SEED).shuffle(order)
+    if not curated or (include_generated and week % 2 == 1):
         message = procedural_message(rng)
+    else:
+        step = week // 2 if include_generated else week
+        message = curated[order[step % len(curated)]]
     return WeeklyText(message=message, forecast=forecast, week_start=week_start(day))

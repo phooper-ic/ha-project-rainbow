@@ -36,6 +36,7 @@ async def test_entities_created(hass: HomeAssistant, config_entry) -> None:
         ("switch", "weekly_print", "on"),
         ("time", "print_time", "08:00:00"),
         ("select", "print_day", "monday"),
+        ("select", "page_type", "poster"),
         ("binary_sensor", "problem", "off"),
         ("sensor", "last_print", "unknown"),
     ]:
@@ -145,3 +146,27 @@ async def test_schedule_respects_switch_and_day(hass: HomeAssistant, config_entr
 async def test_unload(hass: HomeAssistant, config_entry) -> None:
     await _setup(hass, config_entry)
     assert await hass.config_entries.async_unload(config_entry.entry_id)
+
+
+async def test_purge_black_prints_in_monochrome(hass: HomeAssistant, config_entry, mock_send) -> None:
+    await _setup(hass, config_entry)
+    mock_send.return_value = reply(job_accepted(9))
+    response = await hass.services.async_call(DOMAIN, "print", {"page": "purge_black"},
+                                              blocking=True, return_response=True)
+    assert response["page"] == "purge_black" and response["message"] == "Purge page: black"
+    body = mock_send.call_args.args[2]
+    assert b"monochrome" in body and b"Purge page: black" in body
+
+
+async def test_page_type_select_drives_print_now(hass: HomeAssistant, config_entry, mock_send) -> None:
+    await _setup(hass, config_entry)
+    mock_send.return_value = reply(job_accepted(3))
+    await hass.services.async_call("select", "select_option", {
+        "entity_id": _entity_id(hass, "select", "page_type"), "option": "test_page"}, blocking=True)
+    await hass.services.async_call("button", "press",
+                                   {"entity_id": _entity_id(hass, "button", "print_now")},
+                                   blocking=True)
+    body = mock_send.call_args.args[2]
+    assert b"Test page" in body and b"monochrome" not in body
+    state = hass.states.get(_entity_id(hass, "sensor", "last_print"))
+    assert state.attributes["page"] == "test_page"

@@ -36,6 +36,7 @@ class ProblemSensor(RainbowEntity, BinarySensorEntity):
         return {
             "last_attempt": result.when.isoformat(),
             "trigger": result.trigger,
+            "page": result.page,
             "dry_run": result.dry_run,
             "error": result.error,
         }

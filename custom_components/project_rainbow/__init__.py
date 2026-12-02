@@ -11,7 +11,8 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
-from .const import ATTR_CONFIG_ENTRY_ID, ATTR_DRY_RUN, ATTR_MESSAGE, DOMAIN, SERVICE_PRINT
+from .const import ATTR_CONFIG_ENTRY_ID, ATTR_DRY_RUN, ATTR_MESSAGE, ATTR_PAGE, DOMAIN, SERVICE_PRINT
+from .pages import PAGE_TYPES
 from .printer import RainbowPrinter
 
 PLATFORMS = [
@@ -30,6 +31,7 @@ PRINT_SCHEMA = vol.Schema({
     vol.Optional(ATTR_CONFIG_ENTRY_ID): cv.string,
     vol.Optional(ATTR_MESSAGE): vol.All(cv.string, vol.Length(min=1, max=200)),
     vol.Optional(ATTR_DRY_RUN, default=False): cv.boolean,
+    vol.Optional(ATTR_PAGE): vol.In(PAGE_TYPES),
 })
 
 type RainbowConfigEntry = ConfigEntry[RainbowPrinter]
@@ -51,8 +53,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
                 "More than one Project Rainbow printer: choose one with config_entry_id")
         printer: RainbowPrinter = entries[0].runtime_data
         result = await printer.async_print(
-            message=call.data.get(ATTR_MESSAGE), dry_run=call.data[ATTR_DRY_RUN])
-        return {"job_id": result.job_id, "message": result.message, "dry_run": result.dry_run}
+            message=call.data.get(ATTR_MESSAGE), dry_run=call.data[ATTR_DRY_RUN],
+            page=call.data.get(ATTR_PAGE))
+        return {"job_id": result.job_id, "message": result.message, "page": result.page,
+                "dry_run": result.dry_run}
 
     hass.services.async_register(DOMAIN, SERVICE_PRINT, _print, schema=PRINT_SCHEMA,
                                  supports_response=SupportsResponse.OPTIONAL)
